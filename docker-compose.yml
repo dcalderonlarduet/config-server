@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  config-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    environment:
+      - SPRING_PROFILES_ACTIVE=native
+      - SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS=file:/config
+      # Si usas Git:
+      # - SPRING_CLOUD_CONFIG_SERVER_GIT_URI=https://github.com/tu-usuario/tu-repo-config.git
+      # - SPRING_CLOUD_CONFIG_SERVER_GIT_USERNAME=dcalderonlarduet
+      # - SPRING_CLOUD_CONFIG_SERVER_GIT_PASSWORD=tu-token
+    volumes:
+      # Para configuración local
+      - ./config:/config
+    networks:
+      - microservices-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8888/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+networks:
+  microservices-network:
+    driver: bridge
